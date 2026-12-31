@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>退休計算機</title>
-<meta name="description" content="填 3 條，睇吓退休之後每月仲差幾多。">
+<meta name="description" content="填幾個數，睇吓退休之後每月仲差幾多。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="退休計算機">
-<meta property="og:description" content="填 3 條，睇吓退休之後每月仲差幾多。">
+<meta property="og:description" content="填幾個數，睇吓退休之後每月仲差幾多。">
 <!-- 換咗網址或者用自己網域，要改下面兩行（分享預覽一定要完整網址） -->
 <meta property="og:url" content="https://albertlam-insurance.github.io/macau-retirement-calculator/">
 <meta property="og:image" content="https://albertlam-insurance.github.io/macau-retirement-calculator/og.png">
@@ -19,7 +19,7 @@
 <style>
 /* 顏色取自澳門舊城區：綠色窗門（頂部）、黃色外牆、藍瓷磚；波浪線係議事亭前地嘅碎石路 */
 :root {
-  --top: #0f5b41; --wall: #f7c844; --shutter: #1e8a5a; --tile: #1f63d0;
+  --top: #0f5b41; --wall: #f7c844; --shutter: #1e8a5a; --tile: #1f63d0; --own: #e2573a;
   --ink: #15231d; --soft: #5b6a62; --line: #dbe2dc; --paper: #fff; --ground: #f3f6f2;
   color-scheme: light;
 }
@@ -72,7 +72,7 @@ details .more { display: grid; gap: 20px; padding-top: 14px; }
 .bar { display: flex; height: 40px; border-radius: 6px; overflow: hidden; background: var(--line); }
 .bar i { display: block; height: 100%; }
 .bars.many .bar { height: 24px; }
-.p { background: var(--tile); } .e { background: var(--shutter); } .s { background: var(--wall); }
+.p { background: var(--tile); } .e { background: var(--shutter); } .v { background: var(--own); } .s { background: var(--wall); }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 0 10px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; vertical-align: top; }
@@ -88,6 +88,7 @@ table.many tbody th i { width: 10px; height: 10px; margin-right: 5px; } table.ma
 .total b { display: block; font-size: 34px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
 .total small { display: block; color: var(--soft); font-size: 14px; }
 .assume { margin: 18px 0 0; padding: 14px 16px; background: #fdf3cf; border-radius: 10px; font-size: 15px; }
+[hidden] { display: none !important; }
 .infl { margin: 16px 0 0; font-size: 15px; }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 22px; }
 .btn { min-height: 50px; border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; display: grid; place-items: center; }
@@ -120,7 +121,7 @@ dialog p { text-align: center; margin: 10px 0; color: var(--soft); }
 </head>
 <body>
 <header>
-  <div class="head"><h1>退休計算機</h1><p>填 3 條，睇吓退休之後每月仲差幾多。</p></div>
+  <div class="head"><h1>退休計算機</h1><p>填幾個數，睇吓退休之後每月仲差幾多。</p></div>
   <svg class="wave" aria-hidden="true"><defs><pattern id="w" width="96" height="34" patternUnits="userSpaceOnUse">
     <path d="M0 0H96V9Q84 0 72 9T48 9T24 9T0 9Z" fill="#0f5b41"/>
     <path d="M-24 14Q-12 5 0 14T24 14T48 14T72 14T96 14T120 14" fill="none" stroke="#15231d" stroke-width="6"/>
@@ -145,6 +146,9 @@ dialog p { text-align: center; margin: 10px 0; color: var(--soft); }
       <div class="opts num"><button type="button" data-exp="8000">8,000</button><button type="button" data-exp="14000">14,000</button><button type="button" data-exp="24000">24,000</button></div>
       <label class="own"><span>自己填</span><input class="num" id="exp" type="number" inputmode="numeric" min="1000" max="1000000" step="500" value="14000"></label></fieldset>
 
+    <fieldset><legend class="q">預期私人退休金總額<small>公司退休金、央積金等，用今日價錢計；冇就唔使填</small></legend>
+      <label class="own"><span>MOP</span><input class="num" id="priv" type="number" inputmode="numeric" min="0" max="100000000" step="1000" placeholder="0"></label></fieldset>
+
     <details><summary>進階設定</summary><div class="more">
       <div><div class="age-row"><label for="end">計到幾多歲？</label><div class="step"><button type="button" data-step="end:-1" aria-label="減一歲">−</button><input class="num" id="end" type="number" inputmode="numeric" min="75" max="100" value="85"><button type="button" data-step="end:1" aria-label="加一歲">＋</button></div></div></div>
       <div><div class="age-row"><label for="inf">物價每年升幾多 %？</label><div class="step"><button type="button" data-step="inf:-1" aria-label="減百分之一">−</button><input class="num" id="inf" type="number" inputmode="numeric" min="0" max="8" value="3"><button type="button" data-step="inf:1" aria-label="加百分之一">＋</button></div></div></div>
@@ -163,7 +167,8 @@ dialog p { text-align: center; margin: 10px 0; color: var(--soft); }
       <li><b>默認你已經供滿社保、攞到全額。</b>新制（2011 年 1 月 1 日或之後登記）要供滿 360 個月先有全額，未供滿就按月數比例計；舊制（之前已登記）供滿 60 個月就有全額。兩種都要最少供 60 個月先可以攞養老金。</li>
       <li>65 歲先有全額養老金。提早攞會打折：60 歲開始 75%、61 歲 78.9%、62 歲 83.3%、63 歲 88.2%、64 歲 93.8%，維持到 80 歲先轉返全額。</li>
       <li>敬老金：每年 MOP 10,000，平均每月 833，發放俾年滿 65 歲嘅澳門永久性居民。</li>
-      <li>總數用今日物價計，並假設政府津貼同生活費一齊跟物價調整；冇計投資回報、央積金同你自己嘅積蓄。</li>
+      <li>總數用今日物價計，並假設政府津貼同生活費一齊跟物價調整；冇計你自己嘅積蓄同佢嘅投資回報。</li>
+      <li>私人退休金（公司退休金、央積金等）由你自己填總額，攤分去退休嘅每一個月，到最後一年用完。假設每年回報同物價升幅一樣，所以每月攞到嘅錢會跟物價加，購買力不變。回報係假設，唔係保證。</li>
       <li>政府金額截至 2026 年 12 月，日後可能會改。</li>
     </ul>
     <p>來源：<a href="https://www.gov.mo/zh-hant/services/ps-1746/ps-1746a/" target="_blank" rel="noopener">社會保障基金：養老金</a>、<a href="https://www.gov.mo/zh-hant/services/ps-1746/faqs/" target="_blank" rel="noopener">新舊制計法</a>、<a href="https://www.fss.gov.mo/text/zh-hant/social/social-benefs?id=67533ba0-5db1-9701-0060-1630301beed7&amp;no=FSS5010B" target="_blank" rel="noopener">提早攞養老金</a>、<a href="https://www.gcs.gov.mo/news/detail/zh-hant/N25GJ6UmHf" target="_blank" rel="noopener">養老金金額</a>、<a href="https://www.gcs.gov.mo/news/detail/zh-hant/N26JGYK822" target="_blank" rel="noopener">2026 年度敬老金</a></p>
@@ -186,19 +191,21 @@ const GOV = {
 };
 
 // 今日物價計，逐歲計；金額一樣嘅年份合併做一段。每年缺口最少係 0
-function calc({ age, ret, exp, end, inf, claim }) {
+// 私人退休金：假設回報同物價升幅一樣，兩樣抵銷，用今日物價計就係總額 ÷ 月數
+function calc({ age, ret, exp, end, inf, claim, priv = 0 }) {
   const from = Math.max(age, ret);
   const start = claim === 'early' ? Math.min(GOV.age, Math.max(60, from)) : GOV.age;
-  const pct = GOV.early[start] || 1, phases = [];
+  const pct = GOV.early[start] || 1, phases = [], years = Math.max(0, end - from);
+  const own = years ? priv / (years * 12) : 0;
   let total = 0;
   for (let a = from; a < end; a++) {
     const pension = a < start ? 0 : (GOV.pension * (a < GOV.fullAt ? pct : 1) * GOV.months) / 12;
     const elder = a >= GOV.age ? GOV.elder / 12 : 0;
-    const gov = pension + elder, gap = Math.max(0, exp - gov), last = phases.at(-1);
+    const gov = pension + elder, gap = Math.max(0, exp - gov - own), last = phases.at(-1);
     total += gap * 12;
-    if (last && last.gov === gov) last.to = a; else phases.push({ from: a, to: a, pension, elder, gov, gap });
+    if (last && last.gov === gov) last.to = a; else phases.push({ from: a, to: a, pension, elder, gov, own, gap });
   }
-  return { from, start, years: Math.max(0, end - from), phases, total, future: exp * (1 + inf / 100) ** (from - age), wait: from - age };
+  return { from, start, years, own, phases, total, future: exp * (1 + inf / 100) ** (from - age), wait: from - age };
 }
 
 const $ = (id) => document.getElementById(id);
@@ -206,11 +213,11 @@ const n = (v) => Math.round(v).toLocaleString('en-US');
 const wan = (v) => (v >= 1e8 ? (v / 1e8).toFixed(1).replace(/\.0$/, '') + ' 億' : v >= 1e6 ? n(v / 1e4) + ' 萬' : v >= 1e4 ? (v / 1e4).toFixed(1).replace(/\.0$/, '') + ' 萬' : n(v));
 const val = (id) => { const e = $(id), v = parseFloat(e.value); return Math.min(+e.max, Math.max(+e.min, Number.isFinite(v) ? v : +e.min)); };
 const ages = (q, sep = ' 至 ') => (q.from === q.to ? `${q.from} 歲` : `${q.from}${sep}${q.to} 歲`);
-const title = (q, many) => (many ? ages(q) + '，' : '') + (!q.gap ? '政府津貼夠用，每月仲差' : q.gov ? '每月仲差' : '每月要自己準備');
+const title = (q, many) => (many ? ages(q) + '，' : '') + (!q.gap ? '已經夠用，每月仲差' : q.gov + q.own ? '每月仲差' : '每月要自己準備');
 let claim = 'early', cur;
 
 function draw() {
-  const x = { age: val('age'), ret: val('ret'), exp: val('exp'), end: val('end'), inf: val('inf'), claim }, r = calc(x);
+  const x = { age: val('age'), ret: val('ret'), exp: val('exp'), end: val('end'), inf: val('inf'), claim, priv: val('priv') }, r = calc(x);
   cur = { x, r };
   document.querySelectorAll('[data-exp]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.exp === x.exp));
   $('claim').hidden = r.from >= GOV.age;
@@ -222,7 +229,7 @@ function draw() {
   const [ps, pk] = [r.phases, $('peek')];
   if (!r.years) { $('out').innerHTML = '<p class="lead">「計到幾多歲」要大過退休年齡，請喺進階設定改。</p>'; pk.children[0].textContent = '請改進階設定'; pk.children[1].textContent = ''; return; }
   const q = ps[0], many = ps.length > 1;
-  const bar = (p) => { const all = Math.max(x.exp, p.gov), w = (v) => (v / all) * 100; return `<div class="bar" role="img" aria-label="社保養老金 ${n(p.pension)}，敬老金 ${n(p.elder)}，自己準備 ${n(p.gap)}"><i class="p" style="width:${w(p.pension)}%"></i><i class="e" style="width:${w(p.elder)}%"></i><i class="s" style="width:${w(p.gap)}%"></i></div>`; };
+  const bar = (p) => { const all = Math.max(x.exp, p.gov + p.own), w = (v) => (v / all) * 100; return `<div class="bar" role="img" aria-label="社保養老金 ${n(p.pension)}，敬老金 ${n(p.elder)}，私人退休金 ${n(p.own)}，自己準備 ${n(p.gap)}"><i class="p" style="width:${w(p.pension)}%"></i><i class="e" style="width:${w(p.elder)}%"></i><i class="v" style="width:${w(p.own)}%"></i><i class="s" style="width:${w(p.gap)}%"></i></div>`; };
   const row = (label, f, cls = '') => `<tr class="${cls}"><th scope="row">${label}</th>${ps.map((p) => `<td>${f(p)}</td>`).join('')}</tr>`;
   const v = (k) => (p) => (p[k] ? n(p[k]) : '—');
   $('out').innerHTML = `
@@ -234,21 +241,23 @@ function draw() {
       ${row('<i class="p"></i>社保養老金<small>連第 13 個月平均</small>', v('pension'))}
       ${row('<i class="e"></i>敬老金<small>平均每月</small>', v('elder'))}
       ${row('政府合計', v('gov'), 'sum')}
+      ${r.own ? row('<i class="v"></i>私人退休金<small>每月可以攞</small>', v('own')) : ''}
       ${row('<i class="s"></i>自己準備', (p) => n(p.gap), 'own-row')}</tbody></table>
-    <p class="total">${r.from} 歲到 ${x.end} 歲，${r.years} 年總共要準備約<b class="num">MOP ${wan(r.total)}</b><small>用今日物價計，未計積蓄同投資回報</small></p>
+    <p class="total">${r.from} 歲到 ${x.end} 歲，${r.years} 年總共要準備約<b class="num">MOP ${wan(r.total)}</b><small>${r.own ? '用今日物價計，已扣私人退休金，未計其他積蓄同投資回報' : '用今日物價計，未計積蓄同投資回報'}</small></p>
+    ${r.own ? `<p class="infl">私人退休金總額 MOP ${n(x.priv)}，用 ${r.years} 年。假設每年回報同物價升幅一樣（${x.inf}%），用今日物價計，每月可以攞約 <b class="num">MOP ${n(r.own)}</b>，到 ${x.end} 歲用完。回報係假設，唔係保證。</p>` : ''}
     ${x.end > r.start ? '<p class="assume"><b>備註：</b>以上默認你已經供滿社保（新制 360 個月、舊制 60 個月），攞到全額養老金。未供滿，實際會少啲，要自己準備嘅就會多啲。</p>' : ''}
     ${r.wait && x.inf ? `<p class="infl">如果物價每年升 ${x.inf}%，今日每月 ${n(x.exp)} 嘅生活，到你 ${r.from} 歲要約 <b class="num">MOP ${n(r.future)}</b>。</p>` : ''}
     <div class="acts"><button type="button" class="btn" id="img">分享結果圖</button><button type="button" class="btn line" id="link">分享網頁</button></div>`;
   pk.children[0].textContent = title(q, many); pk.children[1].textContent = 'MOP ' + n(q.gap);
 }
 
-const setNum = (id, v) => { const e = $(id); e.value = Math.min(+e.max, Math.max(+e.min, v)); const s = document.querySelector(`[data-for="${id}"]`); if (s) s.value = e.value; draw(); };
+const setNum = (id, v) => { const e = $(id); e.value = v === '' ? '' : Math.min(+e.max, Math.max(+e.min, v)); const s = document.querySelector(`[data-for="${id}"]`); if (s) s.value = e.value; draw(); };
 $('f').addEventListener('input', (e) => {
   if (e.target.dataset.for) $(e.target.dataset.for).value = e.target.value;
   else { const s = document.querySelector(`[data-for="${e.target.id}"]`); if (s) s.value = e.target.value; }
   draw();
 });
-$('f').addEventListener('change', (e) => { if (e.target.type === 'number') setNum(e.target.id, val(e.target.id)); });
+$('f').addEventListener('change', (e) => { if (e.target.type === 'number') setNum(e.target.id, e.target.id === 'priv' && !e.target.value ? '' : val(e.target.id)); });
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.step) { const [id, d] = b.dataset.step.split(':'); setNum(id, val(id) + +d); }
@@ -291,21 +300,21 @@ function picture() {
   t(title(q, many), 100, 412, 40, { w: 600 });
   t('MOP', 100, 556, 44, { w: 700 });
   t(n(q.gap), 214, 556, 150, { w: 800, max: 760 });
-  const bw = W - 200, all = Math.max(x.exp, q.gov); let left = 100;
+  const bw = W - 200, all = Math.max(x.exp, q.gov + q.own); let left = 100;
   g.save(); g.beginPath(); g.roundRect(100, 606, bw, 64, 10); g.clip();
-  const parts = [['社保養老金', q.pension, '#1f63d0'], ['敬老金', q.elder, '#1e8a5a'], ['自己準備', q.gap, '#f7c844']];
+  const parts = [['社保養老金', q.pension, '#1f63d0'], ['敬老金', q.elder, '#1e8a5a'], ...(q.own ? [['私人退休金（每月可以攞）', q.own, '#e2573a']] : []), ['自己準備', q.gap, '#f7c844']];
   parts.forEach(([, v, col]) => { g.fillStyle = col; g.fillRect(left, 606, (bw * v) / all, 64); left += (bw * v) / all; });
   g.restore();
   parts.forEach(([label, v, col], i) => {
-    const y = 744 + i * 62;
+    const y = q.own ? 730 + i * 54 : 744 + i * 62;
     g.fillStyle = col; g.fillRect(100, y - 26, 28, 28);
     t(label, 146, y, 36); t(v ? n(v) : '—', W - 100, y, 38, { w: 700, align: 'right' });
-    g.fillStyle = '#dbe2dc'; g.fillRect(100, y + 18, bw, 2);
+    g.fillStyle = '#dbe2dc'; g.fillRect(100, y + 16, bw, 2);
   });
   t(`${r.from} 歲到 ${x.end} 歲，總共要準備約`, 100, 974, 36);
   t(`MOP ${wan(r.total)}`, 100, 1062, 80, { w: 800 });
   t('默認供滿社保、攞全額養老金；用今日物價計', 100, 1124, 28, { color: soft });
-  t('未計積蓄同投資回報，只供參考', 100, 1164, 28, { color: soft });
+  t(q.own ? '已扣私人退休金（假設回報同物價升幅一樣，唔係保證），只供參考' : '未計積蓄同投資回報，只供參考', 100, 1164, 28, { color: soft });
   t((location.host + location.pathname).replace(/index\.html$|\/$/g, ''), 80, 1286, 32, { w: 600, color: '#fff', max: 640 });
   t('定山 Albert', W - 80, 1286, 32, { w: 700, color: '#fff', align: 'right' });
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error())), 'image/png'));
