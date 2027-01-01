@@ -90,6 +90,9 @@ table.many tbody th i { width: 10px; height: 10px; margin-right: 5px; } table.ma
 .assume { margin: 18px 0 0; padding: 14px 16px; background: #fdf3cf; border-radius: 10px; font-size: 15px; }
 [hidden] { display: none !important; }
 .infl { margin: 16px 0 0; font-size: 15px; }
+.fut { padding: 16px 18px; background: var(--top); color: #fff; border-radius: 10px; font-size: 16px; font-weight: 600; }
+.fut p { margin: 0; } .fut p + p { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.28); } .fut small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; }
+.fut b { display: block; margin-top: 2px; font-size: 38px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--wall); }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 22px; }
 .btn { min-height: 50px; border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; display: grid; place-items: center; }
 .btn.line { background: none; color: var(--ink); } .btn:disabled { opacity: .6; }
@@ -151,7 +154,7 @@ dialog p { text-align: center; margin: 10px 0; color: var(--soft); }
 
     <details><summary>進階設定</summary><div class="more">
       <div><div class="age-row"><label for="end">計到幾多歲？</label><div class="step"><button type="button" data-step="end:-1" aria-label="減一歲">−</button><input class="num" id="end" type="number" inputmode="numeric" min="75" max="100" value="85"><button type="button" data-step="end:1" aria-label="加一歲">＋</button></div></div></div>
-      <div><div class="age-row"><label for="inf">物價每年升幾多 %？</label><div class="step"><button type="button" data-step="inf:-1" aria-label="減百分之一">−</button><input class="num" id="inf" type="number" inputmode="numeric" min="0" max="8" value="3"><button type="button" data-step="inf:1" aria-label="加百分之一">＋</button></div></div></div>
+      <div><div class="age-row"><label for="inf">物價每年升幾多 %？</label><div class="step"><button type="button" data-step="inf:-1" aria-label="減百分之一">−</button><input class="num" id="inf" type="number" inputmode="numeric" min="0" max="8" value="2"><button type="button" data-step="inf:1" aria-label="加百分之一">＋</button></div></div></div>
     </div></details>
   </form>
 
@@ -167,8 +170,8 @@ dialog p { text-align: center; margin: 10px 0; color: var(--soft); }
       <li><b>默認你已經供滿社保、攞到全額。</b>新制（2011 年 1 月 1 日或之後登記）要供滿 360 個月先有全額，未供滿就按月數比例計；舊制（之前已登記）供滿 60 個月就有全額。兩種都要最少供 60 個月先可以攞養老金。</li>
       <li>65 歲先有全額養老金。提早攞會打折：60 歲開始 75%、61 歲 78.9%、62 歲 83.3%、63 歲 88.2%、64 歲 93.8%，維持到 80 歲先轉返全額。</li>
       <li>敬老金：每年 MOP 10,000，平均每月 833，發放俾年滿 65 歲嘅澳門永久性居民。</li>
-      <li>總數用今日物價計，並假設政府津貼同生活費一齊跟物價調整；冇計你自己嘅積蓄同佢嘅投資回報。</li>
-      <li>私人退休金（公司退休金、央積金等）由你自己填總額，攤分去退休嘅每一個月，到最後一年用完。假設每年回報同物價升幅一樣，所以每月攞到嘅錢會跟物價加，購買力不變。回報係假設，唔係保證。</li>
+      <li>每月數字用今日物價計；退休嗰日要準備嘅總額，會按你設定嘅物價升幅計到退休嗰年。假設政府津貼同生活費一直跟物價加，退休後筆錢唔再投資。財務計算機嘅入法：每月月頭攞，利率用負嘅物價升幅，例如物價升 2%，每月就入 −0.1667%。冇計你自己已有嘅積蓄。</li>
+      <li>私人退休金（公司退休金、央積金等）由你自己填總額，用財務計算機嘅方法攤分去退休嘅每一個月，到最後一年用完。假設退休後唔再投資，每月攞嘅錢跟物價加。</li>
       <li>政府金額截至 2026 年 12 月，日後可能會改。</li>
     </ul>
     <p>來源：<a href="https://www.gov.mo/zh-hant/services/ps-1746/ps-1746a/" target="_blank" rel="noopener">社會保障基金：養老金</a>、<a href="https://www.gov.mo/zh-hant/services/ps-1746/faqs/" target="_blank" rel="noopener">新舊制計法</a>、<a href="https://www.fss.gov.mo/text/zh-hant/social/social-benefs?id=67533ba0-5db1-9701-0060-1630301beed7&amp;no=FSS5010B" target="_blank" rel="noopener">提早攞養老金</a>、<a href="https://www.gcs.gov.mo/news/detail/zh-hant/N25GJ6UmHf" target="_blank" rel="noopener">養老金金額</a>、<a href="https://www.gcs.gov.mo/news/detail/zh-hant/N26JGYK822" target="_blank" rel="noopener">2026 年度敬老金</a></p>
@@ -191,12 +194,13 @@ const GOV = {
 };
 
 // 今日物價計，逐歲計；金額一樣嘅年份合併做一段。每年缺口最少係 0
-// 私人退休金：假設回報同物價升幅一樣，兩樣抵銷，用今日物價計就係總額 ÷ 月數
+// 財務計算機（Beginning，月頭攞）：每期 1 蚊、months 期嘅 PV；年利率 rate% ÷ 12。退休後唔再投資（回報 0%），物價照升，所以 rate 用 −通脹
+const pv1 = (rate, months) => { const i = rate / 1200; return i ? (1 - (1 + i) ** -months) / i * (1 + i) : months; };
 function calc({ age, ret, exp, end, inf, claim, priv = 0 }) {
   const from = Math.max(age, ret);
   const start = claim === 'early' ? Math.min(GOV.age, Math.max(60, from)) : GOV.age;
   const pct = GOV.early[start] || 1, phases = [], years = Math.max(0, end - from);
-  const own = years ? priv / (years * 12) : 0;
+  const own = years ? priv / pv1(-inf, years * 12) : 0;
   let total = 0;
   for (let a = from; a < end; a++) {
     const pension = a < start ? 0 : (GOV.pension * (a < GOV.fullAt ? pct : 1) * GOV.months) / 12;
@@ -205,7 +209,7 @@ function calc({ age, ret, exp, end, inf, claim, priv = 0 }) {
     total += gap * 12;
     if (last && last.gov === gov) last.to = a; else phases.push({ from: a, to: a, pension, elder, gov, own, gap });
   }
-  return { from, start, years, own, phases, total, future: exp * (1 + inf / 100) ** (from - age), wait: from - age };
+  return { from, start, years, own, phases, total, future: exp * (1 + inf / 100) ** (from - age), need: phases.reduce((sum, p) => sum + p.gap * (pv1(-inf, (p.to + 1 - from) * 12) - pv1(-inf, (p.from - from) * 12)), 0) * (1 + inf / 100) ** (from - age), wait: from - age };
 }
 
 const $ = (id) => document.getElementById(id);
@@ -236,17 +240,18 @@ function draw() {
     <div class="lead">${title(q, many)}</div>
     <div class="gap num"><small>MOP</small>${n(q.gap)}</div>
     <div class="bars num${many ? ' many' : ''}">${ps.map((p) => `<div>${many ? `<div class="cap"><span>${ages(p)}</span><span>仲差 ${n(p.gap)}</span></div>` : ''}${bar(p)}</div>`).join('')}</div>
-    <table class="${ps.length > 2 ? 'many' : ''}"><thead><tr><th>${many ? '年齡' : ''}</th>${ps.map((p) => `<th scope="col">${many ? ages(p, '–').replace(' 歲', '') : '每月（MOP）'}</th>`).join('')}</tr></thead><tbody>
+    <table class="${ps.length > 2 ? 'many' : ''}"><thead><tr><th>${many ? '年齡' : ''}</th>${ps.map((p) => `<th scope="col">${many ? ages(p, '–').replace(' 歲', '') : '每月（MOP，今日物價）'}</th>`).join('')}</tr></thead><tbody>
       ${row('每月想用', () => n(x.exp))}
       ${row('<i class="p"></i>社保養老金<small>連第 13 個月平均</small>', v('pension'))}
       ${row('<i class="e"></i>敬老金<small>平均每月</small>', v('elder'))}
       ${row('政府合計', v('gov'), 'sum')}
       ${r.own ? row('<i class="v"></i>私人退休金<small>每月可以攞</small>', v('own')) : ''}
       ${row('<i class="s"></i>自己準備', (p) => n(p.gap), 'own-row')}</tbody></table>
-    <p class="total">${r.from} 歲到 ${x.end} 歲，${r.years} 年總共要準備約<b class="num">MOP ${wan(r.total)}</b><small>${r.own ? '用今日物價計，已扣私人退休金，未計其他積蓄同投資回報' : '用今日物價計，未計積蓄同投資回報'}</small></p>
-    ${r.own ? `<p class="infl">私人退休金總額 MOP ${n(x.priv)}，用 ${r.years} 年。假設每年回報同物價升幅一樣（${x.inf}%），用今日物價計，每月可以攞約 <b class="num">MOP ${n(r.own)}</b>，到 ${x.end} 歲用完。回報係假設，唔係保證。</p>` : ''}
+    ${r.wait && x.inf ? '' : `<p class="total">${r.from} 歲到 ${x.end} 歲，${r.years} 年總共要準備約<b class="num">MOP ${wan(r.need)}</b><small>${x.inf ? `假設退休後筆錢唔再投資，每月使費同政府津貼跟物價每年加 ${x.inf}%，只供參考` : '用今日物價計，未計投資回報'}</small></p>`}
+    ${r.own ? `<p class="infl">私人退休金總額 MOP ${n(x.priv)}，用 ${r.years} 年。假設退休後唔再投資，每月攞嘅錢跟物價每年加 ${x.inf}%，用今日價錢計，每月可以攞約 <b class="num">MOP ${n(r.own)}</b>，到 ${x.end} 歲用完。</p>` : ''}
     ${x.end > r.start ? '<p class="assume"><b>備註：</b>以上默認你已經供滿社保（新制 360 個月、舊制 60 個月），攞到全額養老金。未供滿，實際會少啲，要自己準備嘅就會多啲。</p>' : ''}
-    ${r.wait && x.inf ? `<p class="infl">如果物價每年升 ${x.inf}%，今日每月 ${n(x.exp)} 嘅生活，到你 ${r.from} 歲要約 <b class="num">MOP ${n(r.future)}</b>。</p>` : ''}
+    ${r.wait && x.inf ? `<div class="infl fut"><p>如果物價每年升 ${x.inf}%，今日每月 ${n(x.exp)} 嘅生活，到你 ${r.from} 歲每月要約<b class="num">MOP ${n(r.future)}</b></p>${r.total ? `
+      <p>扣除政府津貼${r.own ? '同私人退休金' : ''}，你 ${r.from} 歲嗰日要準備好約<b class="num">MOP ${wan(r.need)}</b><small>夠用到 ${x.end} 歲。假設退休後筆錢唔再投資，每月使費同政府津貼繼續跟物價每年加 ${x.inf}%，只供參考。</small></p>` : ''}</div>` : ''}
     <div class="acts"><button type="button" class="btn" id="img">分享結果圖</button><button type="button" class="btn line" id="link">分享網頁</button></div>`;
   pk.children[0].textContent = title(q, many); pk.children[1].textContent = 'MOP ' + n(q.gap);
 }
@@ -311,10 +316,11 @@ function picture() {
     t(label, 146, y, 36); t(v ? n(v) : '—', W - 100, y, 38, { w: 700, align: 'right' });
     g.fillStyle = '#dbe2dc'; g.fillRect(100, y + 16, bw, 2);
   });
-  t(`${r.from} 歲到 ${x.end} 歲，總共要準備約`, 100, 974, 36);
-  t(`MOP ${wan(r.total)}`, 100, 1062, 80, { w: 800 });
-  t('默認供滿社保、攞全額養老金；用今日物價計', 100, 1124, 28, { color: soft });
-  t(q.own ? '已扣私人退休金（假設回報同物價升幅一樣，唔係保證），只供參考' : '未計積蓄同投資回報，只供參考', 100, 1164, 28, { color: soft });
+  const later = r.wait && x.inf && r.total;
+  t(later ? `物價每年升 ${x.inf}%，${r.from} 歲嗰日要準備好約` : `${r.from} 歲到 ${x.end} 歲，總共要準備約`, 100, 974, 36);
+  t(`MOP ${wan(r.need)}`, 100, 1062, 80, { w: 800 });
+  t(`${later ? `夠用到 ${x.end} 歲。` : ''}每月數字用今日物價計；默認供滿社保`, 100, 1124, 28, { color: soft });
+  t(x.inf ? `假設退休後唔再投資，使費同政府津貼跟物價每年加 ${x.inf}%，只供參考` : '未計積蓄同投資回報，只供參考', 100, 1164, 28, { color: soft });
   t((location.host + location.pathname).replace(/index\.html$|\/$/g, ''), 80, 1286, 32, { w: 600, color: '#fff', max: 640 });
   t('定山 Albert', W - 80, 1286, 32, { w: 700, color: '#fff', align: 'right' });
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error())), 'image/png'));
