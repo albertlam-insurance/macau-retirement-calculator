@@ -2,7 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>退休計算機</title>
 <meta name="description" content="填幾個數，睇吓退休之後每月仲差幾多。">
 <meta property="og:type" content="website">
@@ -88,6 +88,8 @@ table.many tbody th i { width: 10px; height: 10px; margin-right: 5px; } table.ma
 .total b { display: block; font-size: 34px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
 .total small { display: block; color: var(--soft); font-size: 14px; }
 .assume { margin: 18px 0 0; padding: 14px 16px; background: #fdf3cf; border-radius: 10px; font-size: 15px; }
+/* 手機鎖定比例：只准捲頁，唔准雙擊／兩指放大 */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } button, a, summary, label { touch-action: manipulation; } input[type=range] { touch-action: pan-y; }
 [hidden] { display: none !important; }
 .infl { margin: 16px 0 0; font-size: 15px; }
 .fut { padding: 16px 18px; background: var(--top); color: #fff; border-radius: 10px; font-size: 16px; font-weight: 600; }
@@ -214,6 +216,7 @@ function calc({ age, ret, exp, end, inf, claim, priv = 0 }) {
 }
 
 const $ = (id) => document.getElementById(id);
+document.addEventListener('gesturestart', (e) => e.preventDefault());   // iPhone 會忽略 viewport 嘅鎖定，要喺度擋兩指放大
 const n = (v) => Math.round(v).toLocaleString('en-US');
 const wan = (v) => (v >= 1e8 ? (v / 1e8).toFixed(1).replace(/\.0$/, '') + ' 億' : v >= 1e6 ? n(v / 1e4) + ' 萬' : v >= 1e4 ? (v / 1e4).toFixed(1).replace(/\.0$/, '') + ' 萬' : n(v));
 const val = (id) => { const e = $(id), v = parseFloat(e.value); return Math.min(+e.max, Math.max(+e.min, Number.isFinite(v) ? v : +e.min)); };
